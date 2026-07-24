@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Design tokens — "TRAVERTEN & PALMİYE GÖLGESİ" */
+  --travertine: #f6e5d3;
+  --surface: #fbf2e8;
+  --panel: #ffffff;
+  --stone: #ebd8c2;
+  --espresso: #3b2c1e;
+  --muted: #8e7b66;
+  --hairline: #e0cdb4;
+  --palm: #c3ac8b;
+  --bronze: #845b27;
+  --bronze-mid: #a97c3e;
+  --bronze-light: #c9a874;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Anchors clear the sticky navbar. */
+  scroll-padding-top: 5.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--travertine);
+  color: var(--espresso);
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  line-height: 1.8;
+  /* Never allow horizontal overflow at any width. */
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Every section clears the sticky navbar when scrolled to via anchor. */
+section[id],
+header[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Travertine / stone texture: ~5% noise + a faint mottling so the background  */
+/* reads as sun-warmed stone rather than a flat colour.                        */
+/* -------------------------------------------------------------------------- */
+.stone-texture::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.stone-mottle::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(
+      60rem 40rem at 12% 8%,
+      rgba(201, 168, 116, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem 40rem at 92% 22%,
+      rgba(195, 172, 139, 0.12),
+      transparent 60%
+    ),
+    radial-gradient(
+      60rem 50rem at 70% 100%,
+      rgba(224, 205, 180, 0.16),
+      transparent 60%
+    );
+}
+
+/* Keep page content above the fixed texture layers. */
+main,
+header,
+footer,
+nav {
+  position: relative;
+  z-index: 1;
+}
+
+/* Gold text treatment — the ONLY gradient allowed on the site. */
+.text-gold {
+  background: linear-gradient(180deg, #a97c3e 0%, #845b27 55%, #6f4a1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thin double-rule echoing the logo's inner ring. */
+.double-rule {
+  border-top: 1px solid var(--hairline);
+  box-shadow: 0 3px 0 -2px var(--hairline);
+}
+
+/* tabular figures for prices */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Mobile snap carousel helpers */
+.snap-x-carousel {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-item {
+  scroll-snap-align: start;
+}
+
+/* Hide scrollbar on the reviews carousel while keeping it scrollable. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Bronze sheen sweep on primary CTAs. */
+.cta-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cta-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 244, 224, 0.35) 50%,
+    transparent 80%
+  );
+  transition: transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1);
+  z-index: -1;
+}
+.cta-sheen:hover::after {
+  transform: translateX(120%);
+}
+
+/* Mobile-menu link entrance — CSS-only stagger so it never interferes with
+   framer-motion's AnimatePresence presence tree (the overlay must reliably
+   unmount on close). Delay is set inline per link. */
+@keyframes menu-link-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.menu-link {
+  opacity: 0;
+  animation: menu-link-in 0.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+/* Respect reduced motion — disable drift + sheen sweep. */
+@media (prefers-reduced-motion: reduce) {
+  .menu-link {
+    animation: none;
+    opacity: 1;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-palm-drift {
+    animation: none !important;
+  }
+  .cta-sheen::after {
+    display: none;
+  }
+}
